@@ -2,7 +2,7 @@
 
 [![Ver Site Online](https://img.shields.io/badge/Ver_Site_Online-8C4A32?style=for-the-badge&logo=google-chrome&logoColor=white)](https://SEU-LINK-DO-SITE-AQUI.com)
 
-> **Nota:** Substitua `https://SEU-LINK-DO-SITE-AQUI.com` acima pelo link definitivo do seu site após publicar (Vercel, Netlify ou GitHub Pages).
+> 🌐 **[Visite o site ao vivo]([https://helena-vasconcelos-three.vercel.app/])**
 
 ---
 
