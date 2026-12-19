@@ -1,0 +1,767 @@
+/* ==========================================================================
+   DESIGN SYSTEM — ATELIER HELENA VASCONCELOS
+   Combinando Unslop (Damir Sokolovsky) + Design Engineering (aiforui.dev/skills — Emil Kowalski)
+   - Curva iOS/Vaul: cubic-bezier(0.32, 0.72, 0, 1) para gavetas, modais e toasts.
+   - Tipografia óptica: text-wrap: balance nos títulos e text-wrap: pretty nos parágrafos.
+   - Acessibilidade: suporte completo a prefers-reduced-motion.
+   ========================================================================== */
+
+:root {
+  /* Superfícies em camadas tonais (combinando com os botões #8C4A32) */
+  --surface: #EFE5DC;
+  --surface-card: #FDFBF7;
+  --surface-elevated: #E8DDD3;
+  --surface-high: #DFD2C5;
+
+  /* 3 papéis de texto (primário, secundário, metadados) */
+  --text-primary: #1F1B16;
+  --text-secondary: #5E554A;
+  --text-muted: #7B7266;
+
+  /* Acento único com contraste >= 4.5:1 + Ouro envelhecido (UI UX Pro Max: E-commerce Luxury) */
+  --accent: #8C4A32;
+  --accent-hover: #72351F;
+  --accent-soft: #F4E8E2;
+  --accent-ink: #FDFBF7;
+  --luxury-gold: #A16207;
+
+  /* Bordas hairline (8% de opacidade) */
+  --border-subtle: rgba(31, 27, 22, 0.08);
+  --border-strong: rgba(31, 27, 22, 0.16);
+
+  /* Semântica discreta */
+  --success: #355E3E;
+  --success-bg: #EAF1EB;
+  --error: #963028;
+
+  /* Tipografia */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Raios de borda aninhados */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Curvas de Emil Kowalski (aiforui.dev/skills): rápidas na saída, suaves na chegada */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Alinhamento óptico de texto (aiforui.dev/skills) */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Alinhamento tabular obrigatório para preços, datas e horários */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   ANIMAÇÕES DE ROLAGEM E MICROINTERAÇÕES TÁTEIS
+   ========================================================================== */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 600ms var(--ease-drawer),
+    transform 600ms var(--ease-drawer);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 50ms; }
+.reveal-delay-2 { transition-delay: 100ms; }
+.reveal-delay-3 { transition-delay: 150ms; }
+
+/* Botão primário com resposta tátil imediata (active:scale 0.97) */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 150ms ease-out,
+    transform 120ms var(--ease-drawer);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    transform 120ms var(--ease-drawer);
+}
+
+.btn-secondary:hover {
+  background-color: var(--surface-elevated);
+  border-color: var(--text-primary);
+}
+
+.btn-secondary:active {
+  transform: scale(0.97);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Transição elegante das fotografias 4K (zoom sutil no hover) */
+.product-image-wrap {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-elevated);
+}
+
+.product-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 600ms var(--ease-drawer);
+}
+
+.product-card:hover .product-image-wrap img {
+  transform: scale(1.03);
+}
+
+/* ==========================================================================
+   HEADER TRANSLÚCIDO (APPLE-DESIGN) E HERO CINEMATOGRÁFICA
+   ========================================================================== */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: rgba(239, 229, 220, 0.88);
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding: 0 48px;
+  }
+}
+
+.hero-section {
+  position: relative;
+  min-height: 84vh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background-color: var(--text-primary);
+}
+
+.hero-parallax-img {
+  position: absolute;
+  inset: -8% 0;
+  width: 100%;
+  height: 116%;
+  object-fit: cover;
+  object-position: center;
+  will-change: transform;
+}
+
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(31, 27, 22, 0.72) 0%, rgba(31, 27, 22, 0.34) 48%, rgba(31, 27, 22, 0.04) 100%),
+    linear-gradient(0deg, rgba(31, 27, 22, 0.56) 0%, rgba(31, 27, 22, 0) 55%);
+}
+
+/* ==========================================================================
+   VITRINE 3D INTERATIVA NA HERO (3 FOTOS LOCAIS)
+   ========================================================================== */
+
+.hero-3d-section {
+  align-items: center;
+  min-height: 86vh;
+  padding: 64px 0;
+}
+
+.hero-ambient-bg {
+  filter: none;
+  transition: opacity 550ms var(--ease-drawer);
+}
+
+.hero-3d-grid {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .hero-3d-grid {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 56px;
+  }
+}
+
+.hero-copy-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 600px;
+}
+
+.hero-eyebrow {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(253, 251, 247, 0.84);
+}
+
+.hero-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 58px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: #FDFBF7;
+}
+
+.hero-subtitle {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: rgba(253, 251, 247, 0.88);
+  max-width: 520px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.hero-btn-ghost {
+  background-color: rgba(253, 251, 247, 0.12);
+  border-color: rgba(253, 251, 247, 0.35);
+  color: #FDFBF7;
+}
+
+.hero-btn-ghost:hover {
+  background-color: rgba(253, 251, 247, 0.22);
+  border-color: rgba(253, 251, 247, 0.65);
+}
+
+.hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 12px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(253, 251, 247, 0.18);
+  font-size: 13px;
+  color: rgba(253, 251, 247, 0.8);
+}
+
+.hero-stage-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.hero-3d-stage {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  height: 460px;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+.hero-3d-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background-color: #1F1B16;
+  border: 1px solid rgba(253, 251, 247, 0.22);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.42);
+  transform-style: preserve-3d;
+  transition:
+    transform 680ms var(--ease-drawer),
+    opacity 500ms var(--ease-drawer),
+    box-shadow 400ms var(--ease-drawer);
+}
+
+.hero-3d-card.is-active {
+  border-color: rgba(253, 251, 247, 0.42);
+  box-shadow: 0 36px 80px rgba(0, 0, 0, 0.52);
+}
+
+.hero-3d-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 700ms var(--ease-drawer);
+}
+
+.hero-3d-card.is-active:hover .hero-3d-card-img {
+  transform: scale(1.04);
+}
+
+.hero-3d-card-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 24px 20px 20px 20px;
+  background: linear-gradient(0deg, rgba(22, 18, 14, 0.94) 0%, rgba(22, 18, 14, 0.58) 60%, rgba(22, 18, 14, 0) 100%);
+  color: #FDFBF7;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hero-3d-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-3d-badge {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(253, 251, 247, 0.16);
+  backdrop-filter: blur(8px);
+}
+
+.hero-3d-price {
+  font-size: 15px;
+  font-weight: 600;
+  color: #F4E8E2;
+}
+
+.hero-3d-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.hero-3d-card-subtitle {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(253, 251, 247, 0.8);
+}
+
+.hero-3d-buy-btn {
+  margin-top: 6px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, transform 120ms var(--ease-drawer);
+}
+
+.hero-3d-buy-btn:hover {
+  background-color: var(--accent-hover);
+}
+
+.hero-3d-buy-btn:active {
+  transform: scale(0.97);
+}
+
+.hero-3d-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hero-3d-arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(253, 251, 247, 0.3);
+  background-color: rgba(31, 27, 22, 0.48);
+  color: #FDFBF7;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 120ms var(--ease-drawer);
+}
+
+.hero-3d-arrow:hover {
+  background-color: rgba(253, 251, 247, 0.18);
+  border-color: #FDFBF7;
+}
+
+.hero-3d-arrow:active {
+  transform: scale(0.94);
+}
+
+.hero-3d-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-3d-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: rgba(253, 251, 247, 0.38);
+  cursor: pointer;
+  transition: width 260ms var(--ease-drawer), background-color 200ms ease-out;
+}
+
+.hero-3d-dot.is-active {
+  width: 28px;
+  background-color: #FDFBF7;
+}
+
+@media (max-width: 639px) {
+  .hero-3d-stage {
+    max-width: 310px;
+    height: 380px;
+  }
+}
+
+/* ==========================================================================
+   SEÇÕES, CATÁLOGO E AGENDAMENTO
+   ========================================================================== */
+
+.section-pad {
+  padding: 64px 0;
+}
+
+@media (min-width: 1024px) {
+  .section-pad {
+    padding: 80px 0;
+  }
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 640px) {
+  .catalog-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .catalog-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 200ms ease-out;
+}
+
+.product-card:hover {
+  border-color: var(--border-strong);
+}
+
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 1024px) {
+  .checkout-grid {
+    grid-template-columns: 1.25fr 1fr;
+    align-items: start;
+  }
+}
+
+.panel-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+}
+
+.input-field {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.input-field:focus {
+  background-color: var(--surface-card);
+  border-color: var(--accent);
+}
+
+/* ==========================================================================
+   MODAIS, GAVETA E TOAST ESTILO SONNER (AIFORUI.DEV)
+   Regra: nunca animar de scale(0); usar scale(0.96) + curva iOS/Vaul
+   ========================================================================== */
+
+.overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(31, 27, 22, 0.44);
+  backdrop-filter: blur(2px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  animation: fadeIn 200ms var(--ease-drawer);
+}
+
+.drawer-backdrop {
+  justify-content: flex-end;
+  padding: 0;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  animation: modalEnter 280ms var(--ease-drawer);
+}
+
+.drawer-box {
+  width: 100%;
+  max-width: 440px;
+  height: 100vh;
+  overflow-y: auto;
+  background-color: var(--surface-card);
+  border-left: 1px solid var(--border-subtle);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  animation: drawerEnter 320ms var(--ease-drawer);
+}
+
+.toast-sonner {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--text-primary);
+  color: var(--accent-ink);
+  font-size: 13px;
+  box-shadow: 0 12px 32px rgba(31, 27, 22, 0.22);
+  animation: toastEnter 280ms var(--ease-drawer);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drawerEnter {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popoverEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Acessibilidade: respeita usuários que preferem movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal,
+  .btn-primary,
+  .btn-secondary,
+  .product-image-wrap img,
+  .modal-box,
+  .drawer-box,
+  .toast-sonner {
+    transition: none !important;
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .printable-invoice,
+  .printable-invoice * {
+    visibility: visible;
+  }
+  .printable-invoice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: none;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
